@@ -1,0 +1,48 @@
+{
+  "scenario": "Singapore Financial Sector - Comparative Assessment (2018)",
+  "country": {
+    "name": "Singapore",
+    "gci_score": 0.925,
+    "gci_rank": 1
+  },
+  "sector": {
+    "name": "Financial Services",
+    "commitment_score": 0.95
+  },
+  "sector_incidents": {
+    "human_error_rate": 0.229,
+    "tech_error_rate": 0.554
+  },
+  "companies": [
+    {
+      "name": "Company A (Singapore)",
+      "controls": {
+        "high":   { "total": 22, "implemented": 20 },
+        "medium": { "total": 25, "implemented": 24 },
+        "low":    { "total": 7,  "implemented": 7  }
+      },
+      "derived_commitment": 0.929,
+      "fine_tuned_likelihood": 0.130
+    },
+    {
+      "name": "Company B (Singapore)",
+      "controls": {
+        "high":   { "total": 22, "implemented": 12 },
+        "medium": { "total": 25, "implemented": 11 },
+        "low":    { "total": 7,  "implemented": 4  }
+      },
+      "derived_commitment": 0.717,
+      "fine_tuned_likelihood": 0.260
+    },
+    {
+      "name": "Company C (Singapore)",
+      "controls": {
+        "high":   { "total": 22, "implemented": 12 },
+        "medium": { "total": 25, "implemented": 11 },
+        "low":    { "total": 7,  "implemented": 4  }
+      },
+      "derived_commitment": 0.758,
+      "fine_tuned_likelihood": 0.240
+    }
+  ]
+}

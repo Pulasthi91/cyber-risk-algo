@@ -1,0 +1,49 @@
+{
+  "scenario": "Sri Lankan Financial Sector - Baseline Assessment (2018)",
+  "country": {
+    "name": "Sri Lanka",
+    "gci_score": 0.419,
+    "gci_rank": 72
+  },
+  "sector": {
+    "name": "Financial Services",
+    "commitment_score": 0.95
+  },
+  "sector_incidents": {
+    "human_error_rate": 0.229,
+    "tech_error_rate": 0.554
+  },
+  "companies": [
+    {
+      "name": "Company A",
+      "controls": {
+        "high":   { "total": 22, "implemented": 20 },
+        "medium": { "total": 25, "implemented": 24 },
+        "low":    { "total": 7,  "implemented": 7  }
+      },
+      "derived_commitment": 0.929,
+      "fine_tuned_likelihood": 0.182
+    },
+    {
+      "name": "Company B",
+      "controls": {
+        "high":   { "total": 22, "implemented": 12 },
+        "medium": { "total": 25, "implemented": 11 },
+        "low":    { "total": 7,  "implemented": 4  }
+      },
+      "derived_commitment": 0.717,
+      "fine_tuned_likelihood": 0.310
+    },
+    {
+      "name": "Company C",
+      "controls": {
+        "high":   { "total": 22, "implemented": 12 },
+        "medium": { "total": 25, "implemented": 11 },
+        "low":    { "total": 7,  "implemented": 4  }
+      },
+      "derived_commitment": 0.758,
+      "fine_tuned_likelihood": 0.290
+    }
+  ],
+  "sector_likelihood": 0.2606
+}

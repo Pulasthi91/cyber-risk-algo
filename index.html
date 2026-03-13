@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>InfoSec Risk Algorithm Calculator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg:        #0b0e14;
+  --surface:   #111520;
+  --surface2:  #171c2b;
+  --border:    #1e2535;
+  --accent:    #00e5ff;
+  --accent2:   #7c3aed;
+  --green:     #22c55e;
+  --amber:     #f59e0b;
+  --red:       #ef4444;
+  --text:      #e2e8f0;
+  --muted:     #64748b;
+  --mono:      'Space Mono', monospace;
+  --sans:      'IBM Plex Sans', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ─── Grid bg ─── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,229,255,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─── Layout ─── */
+.page { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+/* ─── Header ─── */
+header {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 2rem;
+  margin-bottom: 2.5rem;
+}
+.header-tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .15em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: .5rem;
+}
+h1 {
+  font-family: var(--mono);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: #fff;
+  margin-bottom: .6rem;
+}
+h1 span { color: var(--accent); }
+.header-sub {
+  color: var(--muted);
+  font-size: 13px;
+  max-width: 600px;
+}
+
+/* ─── Formula box ─── */
+.formula-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  padding: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+.formula-section h2 {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .12em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+.formula {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: #a5f3fc;
+  background: rgba(0,229,255,.04);
+  border: 1px solid rgba(0,229,255,.1);
+  border-radius: 4px;
+  padding: .75rem 1rem;
+  margin-bottom: .5rem;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.formula-vars {
+  display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem;
+}
+.fvar {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: .2rem .5rem;
+  border-radius: 3px;
+  border: 1px solid;
+}
+.fvar.unc { color: #fbbf24; border-color: rgba(251,191,36,.3); background: rgba(251,191,36,.05); }
+.fvar.con { color: var(--green); border-color: rgba(34,197,94,.3); background: rgba(34,197,94,.05); }
+
+/* ─── Two-col grid ─── */
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+@media(max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+
+/* ─── Card ─── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+.card-title {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1.2rem;
+  display: flex; align-items: center; gap: .5rem;
+}
+.card-title::before {
+  content: '';
+  display: inline-block;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* ─── Form controls ─── */
+label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: .3rem;
+  font-family: var(--mono);
+}
+label .sym { color: var(--accent); margin-left: .3rem; }
+
+.field { margin-bottom: 1rem; }
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.range-row { display: flex; align-items: center; gap: .75rem; }
+.range-val {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: #fff;
+  min-width: 38px;
+  text-align: right;
+}
+
+input[type="number"] {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: .4rem .6rem;
+  outline: none;
+  transition: border-color .2s;
+}
+input[type="number"]:focus { border-color: var(--accent); }
+
+/* ─── Controls checklist ─── */
+.checklist-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .5rem; }
+.ck-item {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: .6rem;
+}
+.ck-label { font-size: 11px; color: var(--muted); margin-bottom: .4rem; font-family: var(--mono); }
+.ck-label span { color: var(--accent2); }
+.ck-inputs { display: flex; align-items: center; gap: .3rem; }
+.ck-inputs input { flex: 1; min-width: 0; }
+.ck-sep { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+
+/* ─── Result panel ─── */
+.result-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+}
+.result-row {
+  display: flex; align-items: baseline; gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+.result-big {
+  font-family: var(--mono);
+  font-size: 3rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -.02em;
+  transition: color .3s;
+}
+.result-label {
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: .25rem .75rem;
+  border-radius: 30px;
+  font-weight: 700;
+  border: 1px solid;
+  transition: all .3s;
+}
+
+/* ─── Bar chart ─── */
+.bar-section { margin-top: 1rem; }
+.bar-section h3 {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  margin-bottom: .8rem;
+}
+.bar-item { margin-bottom: .6rem; }
+.bar-meta { display: flex; justify-content: space-between; margin-bottom: .2rem; }
+.bar-name { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+.bar-num  { font-size: 12px; color: var(--text); font-family: var(--mono); }
+.bar-track {
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width .5s cubic-bezier(.4,0,.2,1);
+}
+
+/* ─── Comparison table ─── */
+.compare-section { margin-bottom: 2rem; }
+.compare-section h2 {
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+table { width: 100%; border-collapse: collapse; }
+th {
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  text-align: left;
+  padding: .5rem .75rem;
+  border-bottom: 1px solid var(--border);
+}
+td {
+  padding: .6rem .75rem;
+  border-bottom: 1px solid rgba(30,37,53,.6);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+tr:hover td { background: var(--surface2); }
+.pill {
+  display: inline-block;
+  padding: .15rem .5rem;
+  border-radius: 3px;
+  font-size: 11px;
+  border: 1px solid;
+}
+
+/* ─── Buttons ─── */
+.btn-row { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1rem; }
+button {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: .05em;
+  cursor: pointer;
+  border-radius: 4px;
+  padding: .5rem 1rem;
+  border: 1px solid;
+  transition: all .2s;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #000;
+  border-color: var(--accent);
+  font-weight: 700;
+}
+.btn-primary:hover { background: #00c8e0; }
+.btn-ghost {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--border);
+}
+.btn-ghost:hover { border-color: var(--muted); }
+
+/* ─── Footer ─── */
+footer {
+  border-top: 1px solid var(--border);
+  padding-top: 1.5rem;
+  font-size: 12px;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+footer a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <header>
+    <div class="header-tag">FINCSIRT / Cybersecurity Risk Framework</div>
+    <h1>InfoSec Risk <span>Algorithm</span> Calculator</h1>
+    <p class="header-sub">Fine-tuned likelihood model for organizational information security risk assessment. Based on Batuwita (2018) — SLIIT MSc Thesis.</p>
+  </header>
+
+  <!-- Formula -->
+  <div class="formula-section">
+    <h2>Core Algorithm — Fine-tuned Likelihood (F<sub>l</sub>)</h2>
+    <div class="formula">F_l = (1 - Co_c)·W_Co + (1 - S_c)·W_S + Σ [H_R·W_H + T_R·W_T + (1 - Cm_c)·W_Cm] / n</div>
+    <div class="formula">Risk = F_l × Impact</div>
+    <div class="formula-vars">
+      <span class="fvar unc">Co_c: Country GCI (w=0.1)</span>
+      <span class="fvar unc">S_c: Sector Commitment (w=0.1)</span>
+      <span class="fvar unc">H_R: Human Error Rate (w=0.1)</span>
+      <span class="fvar unc">T_R: Tech Error Rate (w=0.1)</span>
+      <span class="fvar con">Cm_c: Company Controls (w=0.6) ← controllable</span>
+    </div>
+  </div>
+
+  <!-- Inputs -->
+  <div class="grid">
+
+    <!-- Environmental Variables -->
+    <div class="card">
+      <div class="card-title">Environmental Variables <span style="color:var(--amber);font-size:10px;">(uncontrollable)</span></div>
+
+      <div class="field">
+        <label>Country GCI Score <span class="sym">Co_c</span></label>
+        <div class="range-row">
+          <input type="range" id="country" min="0" max="1" step="0.001" value="0.419" oninput="syncRange(this,'countryVal')">
+          <span class="range-val" id="countryVal">0.419</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:.3rem;">
+          <span>0.000 (Equatorial Guinea)</span><span>0.925 (Singapore)</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Sector Commitment Score <span class="sym">S_c</span></label>
+        <div class="range-row">
+          <input type="range" id="sector" min="0" max="1" step="0.01" value="0.95" oninput="syncRange(this,'sectorVal')">
+          <span class="range-val" id="sectorVal">0.95</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Human Error Rate <span class="sym">H_r</span></label>
+        <div class="range-row">
+          <input type="range" id="human" min="0" max="1" step="0.001" value="0.229" oninput="syncRange(this,'humanVal')">
+          <span class="range-val" id="humanVal">0.229</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Technology Error Rate <span class="sym">T_r</span></label>
+        <div class="range-row">
+          <input type="range" id="tech" min="0" max="1" step="0.001" value="0.554" oninput="syncRange(this,'techVal')">
+          <span class="range-val" id="techVal">0.554</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Company Controls -->
+    <div class="card">
+      <div class="card-title">Company Security Controls <span style="color:var(--green);font-size:10px;">(controllable)</span></div>
+
+      <div class="field">
+        <label style="margin-bottom:.6rem;">Controls Checklist — Implemented / Total</label>
+        <div class="checklist-grid">
+          <div class="ck-item">
+            <div class="ck-label"><span>HIGH</span> impact (×0.7)</div>
+            <div class="ck-inputs">
+              <input type="number" id="highImpl" value="20" min="0" oninput="recalcControls()">
+              <span class="ck-sep">/</span>
+              <input type="number" id="highTotal" value="22" min="0" oninput="recalcControls()">
+            </div>
+          </div>
+          <div class="ck-item">
+            <div class="ck-label"><span>MED</span> impact (×0.2)</div>
+            <div class="ck-inputs">
+              <input type="number" id="medImpl" value="24" min="0" oninput="recalcControls()">
+              <span class="ck-sep">/</span>
+              <input type="number" id="medTotal" value="25" min="0" oninput="recalcControls()">
+            </div>
+          </div>
+          <div class="ck-item">
+            <div class="ck-label"><span>LOW</span> impact (×0.1)</div>
+            <div class="ck-inputs">
+              <input type="number" id="lowImpl" value="7" min="0" oninput="recalcControls()">
+              <span class="ck-sep">/</span>
+              <input type="number" id="lowTotal" value="7" min="0" oninput="recalcControls()">
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:.75rem;font-family:var(--mono);font-size:12px;color:var(--muted);">
+          Cm_c (derived commitment) = <span id="cmcDisplay" style="color:var(--green);">0.929</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Business Impact Score <span class="sym">I</span></label>
+        <div class="range-row">
+          <input type="range" id="impact" min="0" max="1" step="0.01" value="0.8" oninput="syncRange(this,'impactVal')">
+          <span class="range-val" id="impactVal">0.80</span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="calculate()">▶ CALCULATE RISK</button>
+        <button class="btn-ghost" onclick="loadPreset('lk')">Load Sri Lanka</button>
+        <button class="btn-ghost" onclick="loadPreset('sg')">Load Singapore</button>
+        <button class="btn-ghost" onclick="resetForm()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="result-panel" id="resultPanel">
+    <div class="card-title">Risk Assessment Output</div>
+    <div class="result-row">
+      <div class="result-big" id="resultFl">—</div>
+      <div>
+        <div style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:.3rem;">FINE-TUNED LIKELIHOOD (F_l)</div>
+        <div class="result-label" id="riskLabel">—</div>
+      </div>
+      <div style="margin-left:auto;text-align:right;">
+        <div style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:.2rem;">RISK (F_l × Impact)</div>
+        <div style="font-family:var(--mono);font-size:1.5rem;color:#fff;" id="resultRisk">—</div>
+      </div>
+    </div>
+
+    <div class="bar-section">
+      <h3>Contribution Breakdown</h3>
+      <div id="bars"></div>
+    </div>
+  </div>
+
+  <!-- Comparison table -->
+  <div class="compare-section">
+    <h2>Sector Comparison — Sri Lanka vs Singapore (Research Baseline)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Company</th>
+          <th>Country</th>
+          <th>GCI Score</th>
+          <th>Controls (Cm_c)</th>
+          <th>F_l</th>
+          <th>Risk Level</th>
+        </tr>
+      </thead>
+      <tbody id="compareBody"></tbody>
+    </table>
+  </div>
+
+  <footer>
+    <p>Algorithm: Batuwita, P.C. (2018). <em>Development of a Risk Algorithm to Identify Cyber Security Risk Level of Sri Lankan Financial Sector Institutes</em>. MSc Thesis, SLIIT. &nbsp;|&nbsp; <a href="docs/algorithm_reference.md">Algorithm Reference</a> &nbsp;|&nbsp; <a href="algorithm.js">Core Module (JS)</a></p>
+  </footer>
+</div>
+
+<script>
+// ─── Algorithm core (inlined from algorithm.js) ──────────────────────────────
+
+const WEIGHTS = { country:0.1, sector:0.1, human:0.1, tech:0.1, company:0.6 };
+const CW = { high:0.7, medium:0.2, low:0.1 };
+
+function calcCmc(hI,hT,mI,mT,lI,lT) {
+  const h = hT > 0 ? (hI/hT)*CW.high   : 0;
+  const m = mT > 0 ? (mI/mT)*CW.medium : 0;
+  const l = lT > 0 ? (lI/lT)*CW.low    : 0;
+  return h + m + l;
+}
+
+function calcFl(coc, sc, hr, tr, cmc) {
+  return (1-coc)*WEIGHTS.country + (1-sc)*WEIGHTS.sector
+       + hr*WEIGHTS.human + tr*WEIGHTS.tech + (1-cmc)*WEIGHTS.company;
+}
+
+function riskLevel(fl) {
+  if (fl < 0.20) return { label:'LOW',         color:'#22c55e' };
+  if (fl < 0.40) return { label:'MEDIUM-LOW',  color:'#84cc16' };
+  if (fl < 0.55) return { label:'MEDIUM',      color:'#f59e0b' };
+  if (fl < 0.70) return { label:'MEDIUM-HIGH', color:'#f97316' };
+  return             { label:'HIGH',        color:'#ef4444' };
+}
+
+// ─── UI helpers ──────────────────────────────────────────────────────────────
+
+function v(id)   { return parseFloat(document.getElementById(id).value) || 0; }
+function el(id)  { return document.getElementById(id); }
+function ni(id)  { return parseInt(document.getElementById(id).value) || 0; }
+
+function syncRange(input, valId) {
+  el(valId).textContent = parseFloat(input.value).toFixed(input.step === '0.001' ? 3 : 2);
+  calculate();
+}
+
+function recalcControls() {
+  const cmc = calcCmc(ni('highImpl'), ni('highTotal'), ni('medImpl'), ni('medTotal'), ni('lowImpl'), ni('lowTotal'));
+  el('cmcDisplay').textContent = cmc.toFixed(3);
+  calculate();
+}
+
+function calculate() {
+  const coc = v('country'), sc = v('sector'), hr = v('human'), tr = v('tech'), impact = v('impact');
+  const cmc = calcCmc(ni('highImpl'), ni('highTotal'), ni('medImpl'), ni('medTotal'), ni('lowImpl'), ni('lowTotal'));
+
+  const fl   = calcFl(coc, sc, hr, tr, cmc);
+  const risk = fl * impact;
+  const rl   = riskLevel(fl);
+
+  el('resultFl').textContent = fl.toFixed(3);
+  el('resultFl').style.color = rl.color;
+  el('resultRisk').textContent = risk.toFixed(3);
+
+  const lbl = el('riskLabel');
+  lbl.textContent = rl.label;
+  lbl.style.color = rl.color;
+  lbl.style.borderColor = rl.color;
+  lbl.style.background = rl.color + '18';
+
+  // Contribution breakdown
+  const contributions = [
+    { name:'Country (Co_c)',   val:(1-coc)*WEIGHTS.country, color:'#f59e0b', max:0.1 },
+    { name:'Sector (S_c)',     val:(1-sc)*WEIGHTS.sector,   color:'#a78bfa', max:0.1 },
+    { name:'Human Error (Hr)', val:hr*WEIGHTS.human,        color:'#f87171', max:0.1 },
+    { name:'Tech Error (Tr)',  val:tr*WEIGHTS.tech,         color:'#fb923c', max:0.1 },
+    { name:'Controls (Cm_c)',  val:(1-cmc)*WEIGHTS.company, color:'#34d399', max:0.6 },
+  ];
+
+  el('bars').innerHTML = contributions.map(c => {
+    const pct = Math.min((c.val / c.max) * 100, 100).toFixed(1);
+    return `<div class="bar-item">
+      <div class="bar-meta">
+        <span class="bar-name">${c.name}</span>
+        <span class="bar-num">${c.val.toFixed(4)}</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${pct}%;background:${c.color}"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── Presets ─────────────────────────────────────────────────────────────────
+
+const PRESETS = {
+  lk: { country:0.419, sector:0.95, human:0.229, tech:0.554, hI:20, hT:22, mI:24, mT:25, lI:7, lT:7, impact:0.8 },
+  sg: { country:0.925, sector:0.95, human:0.229, tech:0.554, hI:20, hT:22, mI:24, mT:25, lI:7, lT:7, impact:0.8 },
+};
+
+function loadPreset(key) {
+  const p = PRESETS[key];
+  el('country').value = p.country;  el('countryVal').textContent = p.country.toFixed(3);
+  el('sector').value  = p.sector;   el('sectorVal').textContent  = p.sector.toFixed(2);
+  el('human').value   = p.human;    el('humanVal').textContent   = p.human.toFixed(3);
+  el('tech').value    = p.tech;     el('techVal').textContent    = p.tech.toFixed(3);
+  el('impact').value  = p.impact;   el('impactVal').textContent  = p.impact.toFixed(2);
+  el('highImpl').value = p.hI;  el('highTotal').value = p.hT;
+  el('medImpl').value  = p.mI;  el('medTotal').value  = p.mT;
+  el('lowImpl').value  = p.lI;  el('lowTotal').value  = p.lT;
+  recalcControls();
+}
+
+function resetForm() {
+  loadPreset('lk');
+}
+
+// ─── Comparison table ─────────────────────────────────────────────────────────
+
+const COMPARISON_DATA = [
+  { company:'Company A', country:'Sri Lanka',  gci:0.419, cmc:0.929, fl:0.182 },
+  { company:'Company B', country:'Sri Lanka',  gci:0.419, cmc:0.758, fl:0.290 },
+  { company:'Company C', country:'Sri Lanka',  gci:0.419, cmc:0.717, fl:0.310 },
+  { company:'Company A', country:'Singapore',  gci:0.925, cmc:0.929, fl:0.130 },
+  { company:'Company B', country:'Singapore',  gci:0.925, cmc:0.758, fl:0.240 },
+  { company:'Company C', country:'Singapore',  gci:0.925, cmc:0.717, fl:0.260 },
+];
+
+function buildTable() {
+  el('compareBody').innerHTML = COMPARISON_DATA.map(r => {
+    const rl = riskLevel(r.fl);
+    return `<tr>
+      <td>${r.company}</td>
+      <td style="color:var(--muted)">${r.country}</td>
+      <td style="font-family:var(--mono)">${r.gci.toFixed(3)}</td>
+      <td style="font-family:var(--mono)">${r.cmc.toFixed(3)}</td>
+      <td style="font-family:var(--mono);color:${rl.color}">${r.fl.toFixed(3)}</td>
+      <td><span class="pill" style="color:${rl.color};border-color:${rl.color}22;background:${rl.color}11">${rl.label}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+recalcControls();
+buildTable();
+</script>
+</body>
+</html>
